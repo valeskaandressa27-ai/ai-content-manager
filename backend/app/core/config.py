@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import secrets
 from functools import lru_cache
@@ -47,6 +48,18 @@ class Settings(BaseSettings):
     usage_timezone: str = "America/Sao_Paulo"
     frontend_dist_dir: str = ""
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _resolve_database_url(cls, value: str | None) -> str:
+        """Resolve referências literais da Vercel e usa a URL direta da integração Neon."""
+        url = value.strip() if isinstance(value, str) else ""
+        if url.startswith("$"):
+            # A API de configuração pode armazenar a referência como texto literal.
+            url = os.getenv(url[1:], "").strip()
+        if not url:
+            url = os.getenv("NEON_DATABASE_URL_UNPOOLED", "").strip()
+        return url
+
     @field_validator("database_schema")
     @classmethod
     def _validate_schema(cls, value: str) -> str:
@@ -67,7 +80,7 @@ class Settings(BaseSettings):
             if len(self.secret_key) < 32:
                 raise ValueError("SECRET_KEY é obrigatória em produção e deve ter ao menos 32 caracteres.")
             if not self.database_url:
-                raise ValueError("DATABASE_URL é obrigatória em produção.")
+                raise ValueError("DATABASE_URL (ou NEON_DATABASE_URL_UNPOOLED) é obrigatória em produção.")
             if "*" in self.cors_origins_list:
                 raise ValueError("CORS_ORIGINS não pode conter '*' em produção.")
         else:
