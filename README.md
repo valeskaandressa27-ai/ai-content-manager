@@ -12,14 +12,14 @@ O projeto reúne desenvolvimento frontend, integração de APIs, persistência d
 💻 Código-fonte: disponível neste repositório.
 
 
-Aplicação **full stack** para pequenos negócios criarem, organizarem e reutilizarem conteúdos de marketing com **inteligência artificial**. Projeto de portfólio com autenticação, isolamento de dados por usuário, integração com IA no backend, limite diário de gerações, testes automatizados, Docker e deploy em um único serviço no Render.
+Aplicação **full stack** para pequenos negócios criarem, organizarem e reutilizarem conteúdos de marketing com **inteligência artificial**. Projeto de portfólio com autenticação, isolamento de dados por usuário, integração com IA no backend, limite diário de gerações, testes automatizados, Docker e deploy em um container na Vercel.
 
 ## Sumário
 
 - [Sobre o projeto](#sobre-o-projeto) · [Funcionalidades](#funcionalidades) · [Tecnologias](#tecnologias) · [Arquitetura](#arquitetura) · [Estrutura de pastas](#estrutura-de-pastas)
 - [Requisitos](#requisitos) · [Instalação local](#instalação-local) · [Configuração do .env](#configuração-do-env) · [Banco de dados e Alembic](#banco-de-dados) · [Docker](#docker) · [Testes](#testes)
 - [API e Swagger](#api) · [Autenticação](#autenticação) · [Integração com IA](#integração-com-ia) · [Limite de gerações](#limite-de-gerações)
-- [Deploy no Render](#deploy-no-render) · [Variáveis de ambiente](#variáveis-de-ambiente) · [Segurança](#segurança) · [Screenshots](#screenshots) · [Roadmap](#roadmap)
+- [Deploy na Vercel](#deploy-no-render) · [Variáveis de ambiente](#variáveis-de-ambiente) · [Segurança](#segurança) · [Screenshots](#screenshots) · [Roadmap](#roadmap)
 
 ## Sobre o projeto
 
@@ -44,7 +44,7 @@ O usuário cria uma conta, cadastra os dados da empresa (segmento, público, tom
 | Frontend | Angular 21 (componentes standalone, signals), TypeScript, Angular Router, Reactive Forms, HttpClient, guards, `HttpInterceptor`, CSS próprio responsivo, Vitest |
 | Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, PyJWT, bcrypt, HTTPX, pytest |
 | Banco | PostgreSQL |
-| Infra | Docker (multi-stage), Docker Compose, Render (1 Web Service + PostgreSQL) |
+| Infra | Docker (multi-stage), Docker Compose, Vercel Container Runtime + Neon PostgreSQL |
 
 Não foi usada biblioteca de UI nem de gráficos: componentes e gráficos são CSS/HTML próprios, mantendo o bundle inicial pequeno (~85 kB transferidos).
 
@@ -262,7 +262,7 @@ curl "$BASE/api/contents?page=1&page_size=10&type=instagram_caption&search=esmal
 
 ## Integração com IA
 
-Configure três variáveis (somente no backend / painel do Render):
+Configure três variáveis (somente no backend / variáveis de ambiente da Vercel):
 
 ```
 AI_API_URL=https://api.openai.com/v1/chat/completions
@@ -283,40 +283,34 @@ O backend monta o prompt (instruções de sistema + tipo de conteúdo + dados do
 - A vaga é **reservada antes** de chamar o provedor, sob *lock* da linha do usuário no PostgreSQL. Requisições simultâneas não conseguem ultrapassar o limite (validado com 10 requisições paralelas contra o PostgreSQL). Se o provedor falhar, a reserva é marcada como `failed` e devolvida.
 - Ao exceder: `429` com `code: AI_LIMIT_REACHED` e mensagem `Limite diário de IA atingido`. O frontend exibe `Gerações utilizadas hoje: X / N` e `Gerações restantes: Y` com valores vindos de `GET /api/ai/usage` e das respostas de geração.
 
-## Deploy no Render
+## Deploy na Vercel
 
-Arquitetura: **1 repositório GitHub → 1 Web Service (Docker) → FastAPI servindo o Angular**, mais um **PostgreSQL** do Render. Não há segundo serviço de frontend.
+A aplicação é publicada como **um único container HTTP**: o FastAPI serve a API em `/api/*), o health check em `/health` e os arquivos estáticos do Angular. O build é feito pelo `Dockerfile` multi-stage da raiz, usando o Container Runtime da Vercel.
 
-1. **Criar o repositório no GitHub.** Extraia o projeto, crie um repositório vazio e envie:
-   ```bash
-   git init && git add . && git commit -m "AI Content Manager"
-   git branch -M main
-   git remote add origin https://github.com/SEU_USUARIO/ai-content-manager.git
-   git push -u origin main
-   ```
-   Confira que o `.env` **não** foi enviado (o `.gitignore` já o exclui).
-2. **Criar o PostgreSQL no Render:** *New +* → *PostgreSQL*. Escolha nome e região e crie. Quando ficar disponível, copie a **Internal Database URL** (o serviço e o banco devem estar na mesma região). O plano gratuito de banco tem prazo de validade: consulte as regras atuais do Render.
-3. **Criar o Web Service:** *New +* → *Web Service* → conecte o repositório do GitHub.
-4. **Configurar o build:** em *Language/Runtime* escolha **Docker**. O Render usa o `Dockerfile` da raiz (compila o Angular e monta a imagem do FastAPI). Não é preciso *Build Command*.
-5. **Start command:** deixe **vazio** — o `CMD` do Dockerfile (`sh scripts/start.sh`) já aplica as migrations e inicia o servidor. Não fixe porta: o app usa a variável `PORT` fornecida pelo Render.
-6. **Variáveis de ambiente** (*Environment*):
+1. **Conecte o repositório** `valeskaandressa27-ai/ai-content-manager` à Vercel e selecione a branch `main`.
+2. **Framework Preset:** selecione **Container**. O projeto usa o `Dockerfile` da raiz; não configure um build command separado.
+3. **Configure as variáveis de ambiente** no ambiente Production da Vercel:
 
    | Variável | Valor |
    | --- | --- |
    | `ENVIRONMENT` | `production` |
-   | `DATABASE_URL` | a Internal Database URL do passo 2 |
-   | `SECRET_KEY` | uma chave aleatória de 32+ caracteres (`python -c "import secrets; print(secrets.token_urlsafe(48))"`) |
-   | `AI_API_URL` · `AI_API_KEY` · `AI_MODEL` | dados do seu provedor de IA |
-   | `AI_DAILY_GENERATION_LIMIT` | `20` (ou o valor desejado) |
+   | `DATABASE_URL` | URL do PostgreSQL no Neon, com SSL habilitado |
+   | `DATABASE_SCHEMA` | `ai_content_manager` |
+   | `SECRET_KEY` | chave aleatória segura com pelo menos 32 caracteres |
+   | `AI_API_URL` | endpoint completo *chat completions* do provedor |
+   | `AI_API_KEY` | chave privada do provedor de IA |
+   | `AI_MODEL` | identificador do modelo |
+   | `AI_DAILY_GENERATION_LIMIT` | `20` |
+   | `AI_TIMEOUT_SECONDS` | `30` |
+   | `ACCESS_TOKEN_EXPIRE_MINUTES` | `60` |
+   | `USAGE_TIMEZONE` | `America/Sao_Paulo` |
 
-   `DATABASE_SCHEMA` é opcional: use `ai_content_manager` se o banco for compartilhado com outro projeto (veja a seção Alembic). `CORS_ORIGINS` é opcional: como o Angular e a API são servidos pela mesma origem, não há chamadas *cross-origin*.
-7. **Conexão com o PostgreSQL:** basta o `DATABASE_URL` acima; o app converte `postgres://`/`postgresql://` para o driver e não guarda credenciais no código.
-8. **Migrations:** rodam automaticamente a cada início (`alembic upgrade head` em `scripts/start.sh`). Para rodar manualmente, use o *Shell* do serviço: `alembic upgrade head`.
-9. **Health check:** em *Settings → Health Check Path* informe **`/health`**.
-10. **Deploy:** clique em *Create Web Service* (ou *Manual Deploy → Deploy latest commit*) e acompanhe os logs.
-11. **Verificar:** abra `https://SEU-SERVICO.onrender.com/health` (deve retornar `{"status":"ok"}`), depois a página inicial, crie uma conta e gere um conteúdo. A documentação fica em `/api/docs`.
+   Nunca coloque valores secretos no GitHub ou no frontend. Cadastre-os diretamente nas variáveis de ambiente do projeto.
+4. **Deploy:** publique a branch `main`. A Vercel constrói o container e inicia `scripts/start.sh`, que aplica as migrations antes de iniciar o Uvicorn.
+5. **Verifique a aplicação:** `/health` deve retornar o estado da API; a aplicação fica na raiz e a documentação Swagger em `/api/docs`.
+6. **Persistência:** o PostgreSQL do Neon é a fonte persistente dos dados. O container é efêmero; não armazene dados de usuários em arquivos locais do container.
 
-**Alternativa:** o arquivo `render.yaml` é um *Blueprint* opcional que cria banco e serviço de uma vez (*New +* → *Blueprint*). Confira os nomes de plano no painel do Render, pois podem mudar. Em planos gratuitos o serviço pode "dormir" por inatividade e a primeira requisição demora mais.
+O projeto já usa o schema `ai_content_manager` no Neon para manter suas tabelas e a tabela `alembic_version` isoladas. O arquivo `render.yaml` permanece no repositório apenas como configuração legada; não participa do deploy atual na Vercel.
 
 ## Variáveis de ambiente
 
@@ -335,7 +329,7 @@ Arquitetura: **1 repositório GitHub → 1 Web Service (Docker) → FastAPI serv
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | não | `60` | Validade do JWT |
 | `USAGE_TIMEZONE` | não | `America/Sao_Paulo` | Fuso do "dia" do limite |
 | `FRONTEND_DIST_DIR` | não | `frontend/dist/frontend/browser` (`/app/static` no Docker) | Onde está o build do Angular |
-| `PORT` | não | `8000` | Porta do servidor (definida pelo Render) |
+| `PORT` | não | `8000` | Porta do servidor (definida pelo provedor de hospedagem) |
 
 ## Segurança
 
