@@ -7,7 +7,7 @@ Aplicação web desenvolvida com Angular, integração com backend, PostgreSQL e
 
 O projeto reúne desenvolvimento frontend, integração de APIs, persistência de dados e inteligência artificial em uma aplicação funcional.
 
-🌐 Acesse a demonstração: https://ai-content-manager-k6uv.onrender.com
+🌐 Acesse a demonstração: https://ai-content-manager-xi.vercel.app
 
 💻 Código-fonte: disponível neste repositório.
 
