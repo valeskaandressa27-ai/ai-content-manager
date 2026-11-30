@@ -21,6 +21,10 @@ Aplicação **full stack** para pequenos negócios criarem, organizarem e reutil
 - [API e Swagger](#api) · [Autenticação](#autenticação) · [Integração com IA](#integração-com-ia) · [Limite de gerações](#limite-de-gerações)
 - [Deploy na Vercel](#deploy-na-vercel) · [Variáveis de ambiente](#variáveis-de-ambiente) · [Segurança](#segurança) · [Fluxo da aplicação](#fluxo-da-aplicação) · [Roadmap](#roadmap)
 
+## Captura de tela
+
+![Página inicial do AI Content Manager](Screenshot_20261130_181716_Chrome.jpg)
+
 ## Sobre o projeto
 
 O usuário cria uma conta, cadastra os dados da empresa (segmento, público, tom de comunicação), gera conteúdos e campanhas com IA, edita, salva e consulta tudo em uma biblioteca com busca, filtros e paginação. Um dashboard mostra indicadores reais do banco. **Cada usuário enxerga somente os próprios dados.**
