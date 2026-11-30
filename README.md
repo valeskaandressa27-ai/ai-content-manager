@@ -19,7 +19,7 @@ Aplicação **full stack** para pequenos negócios criarem, organizarem e reutil
 - [Sobre o projeto](#sobre-o-projeto) · [Funcionalidades](#funcionalidades) · [Tecnologias](#tecnologias) · [Arquitetura](#arquitetura) · [Estrutura de pastas](#estrutura-de-pastas)
 - [Requisitos](#requisitos) · [Instalação local](#instalação-local) · [Configuração do .env](#configuração-do-env) · [Banco de dados e Alembic](#banco-de-dados) · [Docker](#docker) · [Testes](#testes)
 - [API e Swagger](#api) · [Autenticação](#autenticação) · [Integração com IA](#integração-com-ia) · [Limite de gerações](#limite-de-gerações)
-- [Deploy na Vercel](#deploy-na-vercel) · [Variáveis de ambiente](#variáveis-de-ambiente) · [Segurança](#segurança) · [Screenshots](#screenshots) · [Roadmap](#roadmap)
+- [Deploy na Vercel](#deploy-na-vercel) · [Variáveis de ambiente](#variáveis-de-ambiente) · [Segurança](#segurança) · [Fluxo da aplicação](#fluxo-da-aplicação) · [Roadmap](#roadmap)
 
 ## Sobre o projeto
 
