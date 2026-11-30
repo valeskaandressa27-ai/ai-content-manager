@@ -341,9 +341,20 @@ O projeto já usa o schema `ai_content_manager` no Neon para manter suas tabelas
 - Servidor de arquivos estáticos protegido contra *path traversal*; contêiner roda com usuário não-root.
 - Limitações conhecidas: o JWT fica em `localStorage` (padrão comum em SPAs, mas sujeito a roubo em caso de XSS; o Angular escapa o conteúdo por padrão e o app não usa `innerHTML`), e não há *rate limit* de tentativas de login (ver Roadmap).
 
-## Screenshots
+## Fluxo da aplicação
 
-Este repositório não inclui capturas de tela. Depois de rodar o projeto, salve as imagens em `docs/screenshots/` (sugestão: `landing.png`, `dashboard.png`, `gerador.png`, `biblioteca.png`, `campanha.png`) e referencie-as aqui, por exemplo: `![Dashboard](docs/screenshots/dashboard.png)`.
+```mermaid
+flowchart LR
+  U[Usuário] --> FE[Angular SPA]
+  FE --> API[FastAPI REST]
+  API --> AUTH[Autenticação JWT]
+  API --> S[Services e Repositories]
+  S --> DB[(PostgreSQL / Neon)]
+  S --> AI[AIService / AIProvider]
+  AI --> LLM[Provedor de IA]
+```
+
+O frontend conversa exclusivamente com a API. A autenticação e as regras de acesso são validadas no backend; a chave do provedor de IA permanece no servidor.
 
 ## Roadmap
 
