@@ -259,6 +259,15 @@ img, svg { max-width: 100%; }
   .form-actions { gap: .5rem; }
   .form-actions .btn { flex: 1 1 9rem; min-width: 0; white-space: normal; }
 }
+/* Keep action icons compact inside buttons; app-icon SVGs otherwise expand to 100%. */
+.btn app-icon { display: inline-flex; width: 18px; height: 18px; flex: 0 0 18px; }
+.btn app-icon svg { width: 18px; height: 18px; }
+
+@media (max-width: 640px) {
+  .form-actions { align-items: center; }
+  .form-actions .btn { flex: 0 1 auto; width: auto; min-height: 36px; padding: .4rem .65rem; gap: .35rem; font-size: .88rem; }
+}
+
 @media (max-width: 380px) {
   .grid-4 { grid-template-columns: minmax(0, 1fr); }
   .land-actions .btn { flex: 1; }
