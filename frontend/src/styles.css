@@ -40,12 +40,14 @@ img, svg { max-width: 100%; }
 
 /* ===== Buttons ===== */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-  min-height: 42px; padding: .55rem 1.05rem; border-radius: 10px; border: 1px solid transparent;
-  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 40px; padding: .5rem .85rem; border-radius: 9px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; line-height: 1.25; cursor: pointer; text-decoration: none; white-space: nowrap;
   transition: background .15s, border-color .15s, box-shadow .15s;
 }
 .btn:hover { text-decoration: none; }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
 .btn:disabled, .btn[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
@@ -55,7 +57,7 @@ img, svg { max-width: 100%; }
 .btn-danger:hover:not(:disabled) { background: #912018; }
 .btn-ghost { background: transparent; color: var(--muted); }
 .btn-ghost:hover:not(:disabled) { background: #eceef6; color: var(--text); }
-.btn-sm { min-height: 34px; padding: .3rem .7rem; font-size: .88rem; }
+.btn-sm { min-height: 32px; padding: .28rem .65rem; font-size: .86rem; }
 .btn-block { width: 100%; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .icon-btn { width: 40px; min-height: 40px; padding: 0; }
@@ -254,7 +256,8 @@ img, svg { max-width: 100%; }
   .kv dt { margin-top: .4rem; }
   .card { padding: 1rem; }
   h1 { font-size: 1.35rem; }
-  .form-actions .btn { flex: 1 1 auto; }
+  .form-actions { gap: .5rem; }
+  .form-actions .btn { flex: 1 1 9rem; min-width: 0; white-space: normal; }
 }
 @media (max-width: 380px) {
   .grid-4 { grid-template-columns: minmax(0, 1fr); }
