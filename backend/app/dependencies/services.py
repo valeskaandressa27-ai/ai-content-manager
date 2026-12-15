@@ -12,6 +12,7 @@ from app.repositories.ai_generation_repository import AIGenerationRepository
 from app.repositories.campaign_repository import CampaignRepository
 from app.repositories.company_repository import CompanyRepository
 from app.repositories.content_repository import ContentRepository
+from app.repositories.generation_rule_repository import GenerationRuleRepository
 from app.repositories.user_repository import UserRepository
 from app.services.ai.provider import AIProvider, build_provider
 from app.services.ai.service import AIService
@@ -20,6 +21,7 @@ from app.services.campaign_service import CampaignService
 from app.services.company_service import CompanyService
 from app.services.content_service import ContentService
 from app.services.dashboard_service import DashboardService
+from app.services.generation_rule_service import GenerationRuleService, ScheduledGenerationService
 from app.services.usage_service import UsageService
 from app.services.user_service import UserService
 
@@ -64,3 +66,24 @@ def get_dashboard_service(
     db: Session = Depends(get_db), usage: UsageService = Depends(get_usage_service)
 ) -> DashboardService:
     return DashboardService(ContentRepository(db), CampaignRepository(db), AIGenerationRepository(db), usage)
+
+
+def get_generation_rule_service(
+    db: Session = Depends(get_db), settings: Settings = Depends(get_app_settings)
+) -> GenerationRuleService:
+    return GenerationRuleService(GenerationRuleRepository(db), settings)
+
+
+def get_scheduled_generation_service(
+    db: Session = Depends(get_db),
+    ai: AIService = Depends(get_ai_service),
+    settings: Settings = Depends(get_app_settings),
+) -> ScheduledGenerationService:
+    return ScheduledGenerationService(
+        GenerationRuleRepository(db),
+        UserRepository(db),
+        ContentRepository(db),
+        AIGenerationRepository(db),
+        ai,
+        settings,
+    )
