@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Content, ContentCreatePayload, ContentListQuery, ContentUpdatePayload } from '../models/content.model';
+import { ApprovalAction, Content, ContentCreatePayload, ContentListQuery, ContentUpdatePayload } from '../models/content.model';
 import { Page } from '../models/page.model';
 import { API_URL } from './api';
 
@@ -29,6 +29,10 @@ export class ContentService {
 
   update(id: number, payload: ContentUpdatePayload): Observable<Content> {
     return this.http.patch<Content>(`${this.url}/${id}`, payload);
+  }
+
+  transition(id: number, action: ApprovalAction): Observable<Content> {
+    return this.http.post<Content>(`${this.url}/${id}/${action}`, {});
   }
 
   delete(id: number): Observable<void> {

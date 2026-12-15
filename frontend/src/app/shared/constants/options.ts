@@ -1,5 +1,5 @@
 import { ContentLength } from '../../core/models/ai.model';
-import { ContentStatus, ContentType } from '../../core/models/content.model';
+import { ContentStatus, ContentType, EditableContentStatus } from '../../core/models/content.model';
 
 export const CONTENT_TYPES: { value: ContentType; label: string }[] = [
   { value: 'instagram_caption', label: 'Legenda para Instagram' },
@@ -34,7 +34,32 @@ export const LENGTHS: { value: ContentLength; label: string }[] = [
 export const STATUSES: { value: ContentStatus; label: string }[] = [
   { value: 'saved', label: 'Salvo' },
   { value: 'draft', label: 'Rascunho' },
+  { value: 'pending_approval', label: 'Aguardando aprovação' },
+  { value: 'approved', label: 'Aprovado' },
+  { value: 'rejected', label: 'Rejeitado' },
 ];
+
+export const EDITABLE_STATUSES: { value: EditableContentStatus; label: string }[] = [
+  { value: 'saved', label: 'Salvo' },
+  { value: 'draft', label: 'Rascunho' },
+];
+
+export function isEditableStatus(status: string): status is EditableContentStatus {
+  return status === 'saved' || status === 'draft';
+}
+
+/** Classe de cor do badge para cada status. */
+export function statusBadgeClass(status: string): string {
+  switch (status) {
+    case 'saved':
+    case 'approved':
+      return 'badge-success';
+    case 'rejected':
+      return 'badge-danger';
+    default:
+      return 'badge-draft'; // draft e pending_approval
+  }
+}
 
 export const INPUT_LABELS: Record<string, string> = {
   product_or_service: 'Produto ou serviço',

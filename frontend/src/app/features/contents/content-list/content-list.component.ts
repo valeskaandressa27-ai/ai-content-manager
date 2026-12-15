@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -16,13 +16,13 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state.comp
 import { IconComponent } from '../../../shared/components/icon.component';
 import { LoadingComponent } from '../../../shared/components/loading.component';
 import { PaginationComponent } from '../../../shared/components/pagination.component';
-import { CONTENT_TYPES, STATUSES, contentTypeLabel, statusLabel } from '../../../shared/constants/options';
+import { CONTENT_TYPES, STATUSES, contentTypeLabel, statusBadgeClass, statusLabel } from '../../../shared/constants/options';
 
 const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-content-list',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, EmptyStateComponent, IconComponent, LoadingComponent, PaginationComponent],
+  imports: [DatePipe, NgClass, ReactiveFormsModule, RouterLink, EmptyStateComponent, IconComponent, LoadingComponent, PaginationComponent],
   template: `
     <div class="page-head">
       <div>
@@ -81,7 +81,7 @@ const PAGE_SIZE = 10;
                   <tr>
                     <td class="title-cell"><a [routerLink]="['/contents', item.id]">{{ item.title }}</a></td>
                     <td>{{ typeLabel(item.type) }}</td>
-                    <td><span class="badge" [class.badge-success]="item.status === 'saved'" [class.badge-draft]="item.status === 'draft'">{{ statusText(item.status) }}</span></td>
+                    <td><span class="badge" [ngClass]="badgeClass(item.status)">{{ statusText(item.status) }}</span></td>
                     <td class="muted small" style="white-space:nowrap">{{ item.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
                     <td>
                       <div class="actions">
@@ -182,6 +182,10 @@ export class ContentListComponent implements OnInit {
 
   protected typeLabel(type: string): string {
     return contentTypeLabel(type);
+  }
+
+  protected badgeClass(status: string): string {
+    return statusBadgeClass(status);
   }
 
   protected statusText(status: string): string {

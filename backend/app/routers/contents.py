@@ -61,3 +61,24 @@ def delete_content(
 ):
     service.delete(user, content_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{content_id}/submit", response_model=ContentRead, summary="Enviar para aprovação")
+def submit_content(
+    content_id: int, user: User = Depends(get_current_user), service: ContentService = Depends(get_content_service)
+):
+    return service.transition(user, content_id, "submit")
+
+
+@router.post("/{content_id}/approve", response_model=ContentRead, summary="Aprovar conteúdo")
+def approve_content(
+    content_id: int, user: User = Depends(get_current_user), service: ContentService = Depends(get_content_service)
+):
+    return service.transition(user, content_id, "approve")
+
+
+@router.post("/{content_id}/reject", response_model=ContentRead, summary="Rejeitar conteúdo")
+def reject_content(
+    content_id: int, user: User = Depends(get_current_user), service: ContentService = Depends(get_content_service)
+):
+    return service.transition(user, content_id, "reject")

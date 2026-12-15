@@ -10,7 +10,10 @@ export type ContentType =
   | 'whatsapp_message'
   | 'video_script';
 
-export type ContentStatus = 'draft' | 'saved';
+export type ContentStatus = 'draft' | 'saved' | 'pending_approval' | 'approved' | 'rejected';
+/** Estados que o usuário escolhe direto; os demais mudam só pelo fluxo de aprovação. */
+export type EditableContentStatus = 'draft' | 'saved';
+export type ApprovalAction = 'submit' | 'approve' | 'reject';
 
 export interface Content {
   id: number;
@@ -28,14 +31,14 @@ export interface ContentCreatePayload {
   title: string;
   generated_content: string;
   input_data?: Record<string, unknown> | null;
-  status?: ContentStatus;
+  status?: EditableContentStatus;
   generation_id?: number | null;
 }
 
 export interface ContentUpdatePayload {
   title?: string;
   generated_content?: string;
-  status?: ContentStatus;
+  status?: EditableContentStatus;
 }
 
 export interface ContentListQuery {
