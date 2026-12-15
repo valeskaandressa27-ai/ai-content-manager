@@ -17,6 +17,15 @@ class ContentType(str, Enum):
 class ContentStatus(str, Enum):
     draft = "draft"
     saved = "saved"
+    # Fluxo de aprovação (a coluna é String(20): não exige migration).
+    pending_approval = "pending_approval"
+    approved = "approved"
+    rejected = "rejected"
+
+
+# Estados que o usuário pode definir diretamente (criação/edição).
+# Os demais só mudam pelos endpoints de aprovação.
+DIRECT_CONTENT_STATUSES = frozenset({ContentStatus.draft, ContentStatus.saved})
 
 
 class GenerationStatus(str, Enum):
