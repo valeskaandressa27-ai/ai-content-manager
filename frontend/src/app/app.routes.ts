@@ -71,6 +71,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'schedules',
+        title: 'Agendamentos | AI Content Manager',
+        loadComponent: () => import('./features/schedules/schedule-list.component').then((m) => m.ScheduleListComponent),
+      },
+      {
         path: 'company',
         title: 'Minha empresa | AI Content Manager',
         loadComponent: () => import('./features/company/company.component').then((m) => m.CompanyComponent),

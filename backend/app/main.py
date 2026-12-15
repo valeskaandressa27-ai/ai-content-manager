@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.database.session import create_db_engine, create_session_factory
-from app.routers import ai, auth, campaigns, company, contents, dashboard, health, users
+from app.routers import ai, auth, campaigns, company, contents, dashboard, generation_rules, health, scheduler, users
 from app.spa import mount_spa
 
 TAGS_METADATA = [
@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
 
-    for router in (auth, users, company, contents, campaigns, ai, dashboard):
+    for router in (auth, users, company, contents, campaigns, ai, dashboard, generation_rules, scheduler):
         app.include_router(router.router, prefix="/api")
     app.include_router(health.router)
 

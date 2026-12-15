@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = Field(30.0, gt=0, le=120)
     ai_daily_generation_limit: int = Field(20, ge=1, le=10_000)
 
+    # Token do agendador (GitHub Actions). Vazio ou curto (< 32 caracteres) = endpoint desligado.
+    scheduler_token: str = ""
+
     usage_timezone: str = "America/Sao_Paulo"
     frontend_dist_dir: str = ""
 
