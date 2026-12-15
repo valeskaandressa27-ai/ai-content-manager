@@ -61,6 +61,7 @@ export class ShellComponent {
     { path: '/content/generate', label: 'Gerar conteúdo', icon: 'sparkles' },
     { path: '/contents', label: 'Conteúdos', icon: 'file' },
     { path: '/campaigns', label: 'Campanhas', icon: 'megaphone' },
+    { path: '/schedules', label: 'Agendamentos', icon: 'clock' },
     { path: '/company', label: 'Minha empresa', icon: 'building' },
     { path: '/profile', label: 'Perfil', icon: 'user' },
   ];
